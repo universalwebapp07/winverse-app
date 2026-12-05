@@ -1,42 +1,14 @@
 <?php
-require_once __DIR__ . '/config.php';
 
-function getPDO(): PDO {
-    static $pdo = null;
-    if ($pdo === null) {
-        $pdo = new PDO(
-            "mysql:host=" . DB_HOST . ";dbname=" . DB_NAME . ";charset=utf8mb4",
-            DB_USER,
-            DB_PASS
-        );
-        $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-        $pdo->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
-    }
-    return $pdo;
-}
+define('DB_HOST', 'sql305.infinityfree.com');
+define('DB_NAME', 'if0_43614771_winverse');
+define('DB_USER', 'if0_43614771');
+define('DB_PASS', 'ys0tBpk0BoCsIe');
 
-function getOrCreateUser(PDO $pdo, string $chatId): array {
-    $stmt = $pdo->prepare("SELECT * FROM users WHERE chat_id = :chatId");
-    $stmt->execute(['chatId' => $chatId]);
-    $user = $stmt->fetch();
+define('BOT_TOKEN', '9127145773:AAFPNhOW_SW5hF9IhwR37tFpdAD9J9HFgoI');          
+define('ADMIN_CHAT_ID', 'REPLACE');    
+define('TG_API', 'https://api.telegram.org/bot' . BOT_TOKEN . '/');
 
-    if (!$user) {
-        $insert = $pdo->prepare("
-            INSERT INTO users (chat_id, username, balance, created_at, last_seen)
-            VALUES (:chatId, :username, 0, NOW(), NOW())
-        ");
-        $insert->execute([
-            'chatId'   => $chatId,
-            'username' => 'user_' . $chatId,
-        ]);
-        $stmt->execute(['chatId' => $chatId]);
-        $user = $stmt->fetch();
-        $user['__is_new'] = true;
-    } else {
-        $user['__is_new'] = false;
-        $pdo->prepare("UPDATE users SET last_seen = NOW() WHERE id = :id")
-            ->execute(['id' => $user['id']]);
-    }
-
-    return $user;
-}
+define('POLL_INTERVAL_MS', 15000);     
+define('CHAT_POLL_INTERVAL_MS', 3000); 
+define('IDLE_CAPTION_INTERVAL_MS', 6000); 
